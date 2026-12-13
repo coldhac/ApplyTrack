@@ -1,0 +1,392 @@
+[
+  {
+    "email": {
+      "id": "mail-1",
+      "provider": "fixture",
+      "mailbox": "synthetic-demo",
+      "thread_id": "northstar-104",
+      "sender": "recruiting@example.test",
+      "subject": "Application update",
+      "body": "Northstar received your application for Backend Engineer, REQ-104.",
+      "received_at": "2026-12-01T15:00:00+00:00",
+      "sent_at": "2026-12-01T14:00:00+00:00"
+    },
+    "actions": [
+      {
+        "name": "find_applications",
+        "arguments": {
+          "company": "Northstar"
+        }
+      },
+      {
+        "name": "propose_update",
+        "arguments": {
+          "company": "Northstar",
+          "role": "Backend Engineer",
+          "requisition_id": "REQ-104",
+          "stage": "submitted",
+          "identity_evidence": [
+            {
+              "message_id": "$current",
+              "quote": "Northstar received your application for Backend Engineer, REQ-104."
+            }
+          ],
+          "status_evidence": {
+            "message_id": "$current",
+            "quote": "Northstar received your application for Backend Engineer, REQ-104."
+          },
+          "reason": "Recorded from the quoted recruiting email."
+        }
+      }
+    ]
+  },
+  {
+    "email": {
+      "id": "mail-2",
+      "provider": "fixture",
+      "mailbox": "synthetic-demo",
+      "thread_id": "thread-2",
+      "sender": "recruiting@example.test",
+      "subject": "Application update",
+      "body": "Northstar received your application for Data Engineer, REQ-205.",
+      "received_at": "2026-12-01T15:00:00+00:00",
+      "sent_at": "2026-12-01T14:00:00+00:00"
+    },
+    "actions": [
+      {
+        "name": "find_applications",
+        "arguments": {
+          "company": "Northstar"
+        }
+      },
+      {
+        "name": "propose_update",
+        "arguments": {
+          "company": "Northstar",
+          "role": "Data Engineer",
+          "requisition_id": "REQ-205",
+          "stage": "submitted",
+          "identity_evidence": [
+            {
+              "message_id": "$current",
+              "quote": "Northstar received your application for Data Engineer, REQ-205."
+            }
+          ],
+          "status_evidence": {
+            "message_id": "$current",
+            "quote": "Northstar received your application for Data Engineer, REQ-205."
+          },
+          "reason": "Recorded from the quoted recruiting email."
+        }
+      }
+    ]
+  },
+  {
+    "email": {
+      "id": "mail-3",
+      "provider": "fixture",
+      "mailbox": "synthetic-demo",
+      "thread_id": "thread-3",
+      "sender": "recruiting@example.test",
+      "subject": "Application update",
+      "body": "Cedar Labs is pleased to offer you the ML Engineer position, ML-8.",
+      "received_at": "2026-12-01T15:00:00+00:00",
+      "sent_at": "2026-12-01T14:00:00+00:00"
+    },
+    "actions": [
+      {
+        "name": "find_applications",
+        "arguments": {
+          "company": "Cedar Labs"
+        }
+      },
+      {
+        "name": "propose_update",
+        "arguments": {
+          "company": "Cedar Labs",
+          "role": "ML Engineer",
+          "requisition_id": "ML-8",
+          "stage": "offered",
+          "identity_evidence": [
+            {
+              "message_id": "$current",
+              "quote": "Cedar Labs is pleased to offer you the ML Engineer position, ML-8."
+            }
+          ],
+          "status_evidence": {
+            "message_id": "$current",
+            "quote": "Cedar Labs is pleased to offer you the ML Engineer position, ML-8."
+          },
+          "reason": "Recorded from the quoted recruiting email."
+        }
+      }
+    ]
+  },
+  {
+    "email": {
+      "id": "mail-4",
+      "provider": "fixture",
+      "mailbox": "synthetic-demo",
+      "thread_id": "thread-4",
+      "sender": "recruiting@example.test",
+      "subject": "Application update",
+      "body": "Harbor regrets that your application for Platform Engineer, PL-2, was not selected.",
+      "received_at": "2026-12-01T15:00:00+00:00",
+      "sent_at": "2026-12-01T14:00:00+00:00"
+    },
+    "actions": [
+      {
+        "name": "find_applications",
+        "arguments": {
+          "company": "Harbor"
+        }
+      },
+      {
+        "name": "propose_update",
+        "arguments": {
+          "company": "Harbor",
+          "role": "Platform Engineer",
+          "requisition_id": "PL-2",
+          "stage": "declined",
+          "identity_evidence": [
+            {
+              "message_id": "$current",
+              "quote": "Harbor regrets that your application for Platform Engineer, PL-2, was not selected."
+            }
+          ],
+          "status_evidence": {
+            "message_id": "$current",
+            "quote": "Harbor regrets that your application for Platform Engineer, PL-2, was not selected."
+          },
+          "reason": "Recorded from the quoted recruiting email."
+        }
+      }
+    ]
+  },
+  {
+    "email": {
+      "id": "mail-5",
+      "provider": "fixture",
+      "mailbox": "synthetic-demo",
+      "thread_id": "northstar-104",
+      "sender": "recruiting@example.test",
+      "subject": "Application update",
+      "body": "Your interview for REQ-104 is confirmed for December 15, 2026 at 2 PM EST.",
+      "received_at": "2026-12-02T15:00:00+00:00",
+      "sent_at": "2026-12-02T14:00:00+00:00"
+    },
+    "actions": [
+      {
+        "name": "find_applications",
+        "arguments": {
+          "company": "Northstar"
+        }
+      },
+      {
+        "name": "read_thread",
+        "capture": {
+          "prior": [
+            "data",
+            0,
+            "message_id"
+          ]
+        }
+      },
+      {
+        "name": "find_applications",
+        "arguments": {
+          "company": "Northstar",
+          "requisition_id": "REQ-104"
+        },
+        "capture": {
+          "app": [
+            "data",
+            0,
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "read_application",
+        "arguments": {
+          "application_id": "$app"
+        },
+        "capture": {
+          "version": [
+            "data",
+            "application",
+            "version"
+          ]
+        }
+      },
+      {
+        "name": "normalize_datetime",
+        "arguments": {
+          "evidence": {
+            "message_id": "$current",
+            "quote": "December 15, 2026 at 2 PM EST"
+          }
+        },
+        "capture": {
+          "time": [
+            "data",
+            "normalized_time_id"
+          ]
+        }
+      },
+      {
+        "name": "propose_update",
+        "arguments": {
+          "company": "Northstar",
+          "role": "Backend Engineer",
+          "requisition_id": "REQ-104",
+          "stage": "interview",
+          "identity_evidence": [
+            {
+              "message_id": "$prior",
+              "quote": "Northstar received your application for Backend Engineer, REQ-104."
+            }
+          ],
+          "status_evidence": {
+            "message_id": "$current",
+            "quote": "Your interview for REQ-104 is confirmed for December 15, 2026 at 2 PM EST."
+          },
+          "reason": "Recorded from the quoted recruiting email.",
+          "application_id": "$app",
+          "expected_version": "$version",
+          "meeting": {
+            "kind": "interview",
+            "label": "Technical round 1",
+            "status": "confirmed",
+            "evidence": {
+              "message_id": "$current",
+              "quote": "Your interview for REQ-104 is confirmed for December 15, 2026 at 2 PM EST."
+            },
+            "normalized_time_id": "$time"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "email": {
+      "id": "mail-6",
+      "provider": "fixture",
+      "mailbox": "synthetic-demo",
+      "thread_id": "thread-6",
+      "sender": "recruiting@example.test",
+      "subject": "Application update",
+      "body": "Juniper received your application for Software Engineer, SWE-9. Please choose a slot for an HR call.",
+      "received_at": "2026-12-03T15:00:00+00:00",
+      "sent_at": "2026-12-03T14:00:00+00:00"
+    },
+    "actions": [
+      {
+        "name": "propose_update",
+        "arguments": {
+          "company": "Juniper",
+          "role": "Software Engineer",
+          "requisition_id": "SWE-9",
+          "stage": "hr_call",
+          "identity_evidence": [
+            {
+              "message_id": "$current",
+              "quote": "Juniper received your application for Software Engineer, SWE-9. Please choose a slot for an HR call."
+            }
+          ],
+          "status_evidence": {
+            "message_id": "$current",
+            "quote": "Juniper received your application for Software Engineer, SWE-9. Please choose a slot for an HR call."
+          },
+          "reason": "Recorded from the quoted recruiting email.",
+          "meeting": {
+            "kind": "hr_call",
+            "label": "HR screen",
+            "status": "scheduling_needed",
+            "evidence": {
+              "message_id": "$current",
+              "quote": "Juniper received your application for Software Engineer, SWE-9. Please choose a slot for an HR call."
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "email": {
+      "id": "mail-7",
+      "provider": "fixture",
+      "mailbox": "synthetic-demo",
+      "thread_id": "thread-7",
+      "sender": "recruiting@example.test",
+      "subject": "Application update",
+      "body": "Northstar would like to meet Tuesday afternoon to discuss your application.",
+      "received_at": "2026-12-04T15:00:00+00:00",
+      "sent_at": "2026-12-04T14:00:00+00:00"
+    },
+    "actions": [
+      {
+        "name": "find_applications",
+        "arguments": {
+          "company": "Northstar"
+        },
+        "capture": {
+          "a": [
+            "data",
+            0,
+            "id"
+          ],
+          "b": [
+            "data",
+            1,
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "read_thread"
+      },
+      {
+        "name": "request_review",
+        "arguments": {
+          "reason": "Two Northstar applications; the email does not identify the role or a precise time.",
+          "missing_fields": [
+            "role",
+            "date",
+            "time",
+            "timezone"
+          ],
+          "candidate_ids": [
+            "$a",
+            "$b"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "email": {
+      "id": "mail-8",
+      "provider": "fixture",
+      "mailbox": "synthetic-demo",
+      "thread_id": "thread-8",
+      "sender": "recruiting@example.test",
+      "subject": "Application update",
+      "body": "Join our monthly career newsletter and browse new job openings.",
+      "received_at": "2026-12-04T15:00:00+00:00",
+      "sent_at": "2026-12-04T14:00:00+00:00"
+    },
+    "actions": [
+      {
+        "name": "ignore_message",
+        "arguments": {
+          "reason": "General newsletter, not an update about an application.",
+          "evidence": {
+            "message_id": "$current",
+            "quote": "Join our monthly career newsletter and browse new job openings."
+          }
+        }
+      }
+    ]
+  }
+]
