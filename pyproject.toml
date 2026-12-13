@@ -1,0 +1,21 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "applytrack"
+version = "0.1.0"
+description = "Track job applications and interviews from recruiting emails"
+requires-python = ">=3.11"
+dependencies = [
+  "pydantic>=2.10,<3", "langgraph>=1,<2", "streamlit>=1.40,<2",
+  "httpx>=0.28,<1", "msal>=1.31,<2", "msal-extensions>=1.2,<2",
+  "python-dotenv>=1,<2", "python-dateutil>=2.9,<3", "tzdata>=2025.1",
+  "openpyxl>=3.1,<4",
+]
+
+[project.scripts]
+applytrack = "applytrack.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/applytrack"]
