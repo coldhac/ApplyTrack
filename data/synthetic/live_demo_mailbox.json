@@ -1,0 +1,90 @@
+[
+  {
+    "id": "mail-1",
+    "provider": "fixture",
+    "mailbox": "synthetic-demo",
+    "thread_id": "northstar-104",
+    "sender": "recruiting@example.test",
+    "subject": "Application update",
+    "body": "Northstar received your application for Backend Engineer, REQ-104.",
+    "received_at": "2026-12-01T15:00:00+00:00",
+    "sent_at": "2026-12-01T14:00:00+00:00"
+  },
+  {
+    "id": "mail-2",
+    "provider": "fixture",
+    "mailbox": "synthetic-demo",
+    "thread_id": "thread-2",
+    "sender": "recruiting@example.test",
+    "subject": "Application update",
+    "body": "Northstar received your application for Data Engineer, REQ-205.",
+    "received_at": "2026-12-01T15:00:00+00:00",
+    "sent_at": "2026-12-01T14:00:00+00:00"
+  },
+  {
+    "id": "mail-3",
+    "provider": "fixture",
+    "mailbox": "synthetic-demo",
+    "thread_id": "thread-3",
+    "sender": "recruiting@example.test",
+    "subject": "Application update",
+    "body": "Cedar Labs is pleased to offer you the ML Engineer position, ML-8.",
+    "received_at": "2026-12-01T15:00:00+00:00",
+    "sent_at": "2026-12-01T14:00:00+00:00"
+  },
+  {
+    "id": "mail-4",
+    "provider": "fixture",
+    "mailbox": "synthetic-demo",
+    "thread_id": "thread-4",
+    "sender": "recruiting@example.test",
+    "subject": "Application update",
+    "body": "Harbor regrets that your application for Platform Engineer, PL-2, was not selected.",
+    "received_at": "2026-12-01T15:00:00+00:00",
+    "sent_at": "2026-12-01T14:00:00+00:00"
+  },
+  {
+    "id": "mail-5",
+    "provider": "fixture",
+    "mailbox": "synthetic-demo",
+    "thread_id": "northstar-104",
+    "sender": "recruiting@example.test",
+    "subject": "Application update",
+    "body": "Your interview for REQ-104 is confirmed for December 15, 2026 at 2 PM EST.",
+    "received_at": "2026-12-02T15:00:00+00:00",
+    "sent_at": "2026-12-02T14:00:00+00:00"
+  },
+  {
+    "id": "mail-6",
+    "provider": "fixture",
+    "mailbox": "synthetic-demo",
+    "thread_id": "thread-6",
+    "sender": "recruiting@example.test",
+    "subject": "Application update",
+    "body": "Juniper received your application for Software Engineer, SWE-9. Please choose a slot for an HR call.",
+    "received_at": "2026-12-03T15:00:00+00:00",
+    "sent_at": "2026-12-03T14:00:00+00:00"
+  },
+  {
+    "id": "mail-7",
+    "provider": "fixture",
+    "mailbox": "synthetic-demo",
+    "thread_id": "thread-7",
+    "sender": "recruiting@example.test",
+    "subject": "Application update",
+    "body": "Northstar would like to meet Tuesday afternoon to discuss your application.",
+    "received_at": "2026-12-04T15:00:00+00:00",
+    "sent_at": "2026-12-04T14:00:00+00:00"
+  },
+  {
+    "id": "mail-8",
+    "provider": "fixture",
+    "mailbox": "synthetic-demo",
+    "thread_id": "thread-8",
+    "sender": "recruiting@example.test",
+    "subject": "Application update",
+    "body": "Join our monthly career newsletter and browse new job openings.",
+    "received_at": "2026-12-04T15:00:00+00:00",
+    "sent_at": "2026-12-04T14:00:00+00:00"
+  }
+]
