@@ -1,0 +1,406 @@
+{
+  "model": "deepseek-flash",
+  "turns": [
+    {
+      "email": {
+        "id": "demo-1",
+        "mailbox": "demo",
+        "provider": "fixture",
+        "thread_id": "backend",
+        "sender": "team@cobalt.example",
+        "subject": "Application received \u00b7 Backend Engineer",
+        "body": "Cobalt Ridge received your application for Backend Engineer (CR-104).",
+        "received_at": "2027-02-06T15:00:00+00:00",
+        "sent_at": "2027-02-06T15:00:00+00:00",
+        "web_link": "",
+        "internet_message_id": ""
+      },
+      "actions": [
+        {
+          "arguments": {
+            "company": "Cobalt Ridge"
+          },
+          "name": "find_applications"
+        },
+        {
+          "arguments": {
+            "company": "Cobalt Ridge",
+            "identity_evidence": [
+              {
+                "message_id": "2c557295b0019dfc9039139fba4c0be971b0a92682766f2445dea5bff9bcbf3b",
+                "quote": "Cobalt Ridge received your application for Backend Engineer (CR-104)."
+              }
+            ],
+            "reason": "Explicit acknowledgment of a received application naming company, role, and requisition ID; no prior record exists.",
+            "requisition_id": "CR-104",
+            "role": "Backend Engineer",
+            "stage": "submitted",
+            "status_evidence": {
+              "message_id": "2c557295b0019dfc9039139fba4c0be971b0a92682766f2445dea5bff9bcbf3b",
+              "quote": "Cobalt Ridge received your application for Backend Engineer (CR-104)."
+            }
+          },
+          "name": "propose_update"
+        }
+      ],
+      "status": "applied",
+      "ids": {
+        "applications": [
+          "app_9b440020c5fd4f7f"
+        ],
+        "meetings": []
+      }
+    },
+    {
+      "email": {
+        "id": "demo-2",
+        "mailbox": "demo",
+        "provider": "fixture",
+        "thread_id": "data",
+        "sender": "team@cobalt.example",
+        "subject": "Application received \u00b7 Data Engineer",
+        "body": "Cobalt Ridge received your application for Data Engineer (CR-205).",
+        "received_at": "2027-02-07T15:00:00+00:00",
+        "sent_at": "2027-02-07T15:00:00+00:00",
+        "web_link": "",
+        "internet_message_id": ""
+      },
+      "actions": [
+        {
+          "arguments": {
+            "company": "Cobalt Ridge"
+          },
+          "name": "find_applications"
+        },
+        {
+          "arguments": {
+            "requisition_id": "CR-205"
+          },
+          "name": "find_applications"
+        },
+        {
+          "arguments": {},
+          "name": "read_thread"
+        },
+        {
+          "arguments": {
+            "company": "Cobalt Ridge",
+            "identity_evidence": [
+              {
+                "message_id": "93bc2bc87ac433000e6883f3503e86fd195da0f9fd5bb15092b85b87c321431b",
+                "quote": "Cobalt Ridge received your application for Data Engineer (CR-205)."
+              }
+            ],
+            "reason": "Application acknowledgment for Data Engineer (CR-205). Existing record is a different role (Backend Engineer, CR-104) in a different thread, so a new record is created.",
+            "requisition_id": "CR-205",
+            "role": "Data Engineer",
+            "stage": "submitted",
+            "status_evidence": {
+              "message_id": "93bc2bc87ac433000e6883f3503e86fd195da0f9fd5bb15092b85b87c321431b",
+              "quote": "Cobalt Ridge received your application for Data Engineer (CR-205)."
+            }
+          },
+          "name": "propose_update"
+        }
+      ],
+      "status": "applied",
+      "ids": {
+        "applications": [
+          "app_9b440020c5fd4f7f",
+          "app_391d889472a74d49"
+        ],
+        "meetings": []
+      }
+    },
+    {
+      "email": {
+        "id": "demo-3",
+        "mailbox": "demo",
+        "provider": "fixture",
+        "thread_id": "backend",
+        "sender": "team@cobalt.example",
+        "subject": "Re: Next steps",
+        "body": "Your technical interview is confirmed for February 16, 2027 at 10 AM EST. We look forward to meeting you.",
+        "received_at": "2027-02-08T15:00:00+00:00",
+        "sent_at": "2027-02-08T15:00:00+00:00",
+        "web_link": "",
+        "internet_message_id": ""
+      },
+      "actions": [
+        {
+          "arguments": {
+            "company": "Cobalt"
+          },
+          "name": "find_applications"
+        },
+        {
+          "arguments": {
+            "application_id": "app_9b440020c5fd4f7f"
+          },
+          "name": "read_application"
+        },
+        {
+          "arguments": {
+            "evidence": {
+              "message_id": "bab953dc0ccbd96f2eea6b085bafa8a06ee7367a9b7e2e3ebe55055cd10dddfa",
+              "quote": "February 16, 2027 at 10 AM EST"
+            }
+          },
+          "name": "normalize_datetime"
+        },
+        {
+          "arguments": {
+            "application_id": "app_9b440020c5fd4f7f",
+            "company": "Cobalt Ridge",
+            "expected_version": 1,
+            "identity_evidence": [
+              {
+                "message_id": "2c557295b0019dfc9039139fba4c0be971b0a92682766f2445dea5bff9bcbf3b",
+                "quote": "Cobalt Ridge received your application for Backend Engineer (CR-104)."
+              },
+              {
+                "message_id": "bab953dc0ccbd96f2eea6b085bafa8a06ee7367a9b7e2e3ebe55055cd10dddfa",
+                "quote": "Your technical interview is confirmed for February 16, 2027 at 10 AM EST."
+              }
+            ],
+            "meeting": {
+              "evidence": {
+                "message_id": "bab953dc0ccbd96f2eea6b085bafa8a06ee7367a9b7e2e3ebe55055cd10dddfa",
+                "quote": "Your technical interview is confirmed for February 16, 2027 at 10 AM EST."
+              },
+              "kind": "interview",
+              "label": "Technical interview",
+              "normalized_time_id": "709ecd8a630c9232860e9fa8",
+              "status": "confirmed"
+            },
+            "reason": "Email confirms a technical interview for the Backend Engineer application (CR-104) in the same thread; confirmed time normalized from the exact quoted date/time with timezone.",
+            "requisition_id": "CR-104",
+            "role": "Backend Engineer",
+            "stage": "interview",
+            "status_evidence": {
+              "message_id": "bab953dc0ccbd96f2eea6b085bafa8a06ee7367a9b7e2e3ebe55055cd10dddfa",
+              "quote": "Your technical interview is confirmed for February 16, 2027 at 10 AM EST."
+            }
+          },
+          "name": "propose_update"
+        },
+        {
+          "arguments": {},
+          "name": "read_thread"
+        },
+        {
+          "arguments": {
+            "application_id": "app_9b440020c5fd4f7f",
+            "company": "Cobalt Ridge",
+            "expected_version": 1,
+            "identity_evidence": [
+              {
+                "message_id": "2c557295b0019dfc9039139fba4c0be971b0a92682766f2445dea5bff9bcbf3b",
+                "quote": "Cobalt Ridge received your application for Backend Engineer (CR-104)."
+              }
+            ],
+            "meeting": {
+              "evidence": {
+                "message_id": "bab953dc0ccbd96f2eea6b085bafa8a06ee7367a9b7e2e3ebe55055cd10dddfa",
+                "quote": "Your technical interview is confirmed for February 16, 2027 at 10 AM EST."
+              },
+              "kind": "interview",
+              "label": "Technical interview",
+              "normalized_time_id": "709ecd8a630c9232860e9fa8",
+              "status": "confirmed"
+            },
+            "reason": "Thread read confirms this is the same application thread for Backend Engineer (CR-104). Email confirms a technical interview; confirmed time normalized from the exact quoted phrase.",
+            "requisition_id": "CR-104",
+            "role": "Backend Engineer",
+            "stage": "interview",
+            "status_evidence": {
+              "message_id": "bab953dc0ccbd96f2eea6b085bafa8a06ee7367a9b7e2e3ebe55055cd10dddfa",
+              "quote": "Your technical interview is confirmed for February 16, 2027 at 10 AM EST."
+            }
+          },
+          "name": "propose_update"
+        }
+      ],
+      "status": "applied",
+      "ids": {
+        "applications": [
+          "app_9b440020c5fd4f7f",
+          "app_391d889472a74d49"
+        ],
+        "meetings": [
+          "meeting_8fe23264a1944f77"
+        ]
+      }
+    },
+    {
+      "email": {
+        "id": "demo-4",
+        "mailbox": "demo",
+        "provider": "fixture",
+        "thread_id": "backend",
+        "sender": "team@cobalt.example",
+        "subject": "Re: New interview time",
+        "body": "Your technical interview has been rescheduled for February 17, 2027 at 2 PM EST. This replaces the earlier slot.",
+        "received_at": "2027-02-09T15:00:00+00:00",
+        "sent_at": "2027-02-09T15:00:00+00:00",
+        "web_link": "",
+        "internet_message_id": ""
+      },
+      "actions": [
+        {
+          "arguments": {
+            "company": "Cobalt"
+          },
+          "name": "find_applications"
+        },
+        {
+          "arguments": {
+            "application_id": "app_9b440020c5fd4f7f"
+          },
+          "name": "read_application"
+        },
+        {
+          "arguments": {
+            "evidence": {
+              "message_id": "21738348cbd492976c63aa9efe34265017e9932768860ce872d2ee59d665578a",
+              "quote": "February 17, 2027 at 2 PM EST"
+            }
+          },
+          "name": "normalize_datetime"
+        },
+        {
+          "arguments": {
+            "application_id": "app_9b440020c5fd4f7f",
+            "company": "Cobalt Ridge",
+            "expected_version": 2,
+            "identity_evidence": [
+              {
+                "message_id": "2c557295b0019dfc9039139fba4c0be971b0a92682766f2445dea5bff9bcbf3b",
+                "quote": "Cobalt Ridge received your application for Backend Engineer (CR-104)."
+              }
+            ],
+            "meeting": {
+              "evidence": {
+                "message_id": "21738348cbd492976c63aa9efe34265017e9932768860ce872d2ee59d665578a",
+                "quote": "Your technical interview has been rescheduled for February 17, 2027 at 2 PM EST. This replaces the earlier slot."
+              },
+              "kind": "interview",
+              "label": "Technical interview",
+              "meeting_id": "meeting_8fe23264a1944f77",
+              "normalized_time_id": "5ddd1391eb9059a5250a0e49",
+              "status": "confirmed"
+            },
+            "reason": "Same thread (backend) and same application; email confirms a new time for the existing technical interview, replacing February 16 10 AM EST.",
+            "requisition_id": "CR-104",
+            "role": "Backend Engineer",
+            "stage": "interview",
+            "status_evidence": {
+              "message_id": "21738348cbd492976c63aa9efe34265017e9932768860ce872d2ee59d665578a",
+              "quote": "Your technical interview has been rescheduled for February 17, 2027 at 2 PM EST."
+            }
+          },
+          "name": "propose_update"
+        },
+        {
+          "arguments": {},
+          "name": "read_thread"
+        },
+        {
+          "arguments": {
+            "application_id": "app_9b440020c5fd4f7f",
+            "company": "Cobalt Ridge",
+            "expected_version": 2,
+            "identity_evidence": [
+              {
+                "message_id": "2c557295b0019dfc9039139fba4c0be971b0a92682766f2445dea5bff9bcbf3b",
+                "quote": "Cobalt Ridge received your application for Backend Engineer (CR-104)."
+              }
+            ],
+            "meeting": {
+              "evidence": {
+                "message_id": "21738348cbd492976c63aa9efe34265017e9932768860ce872d2ee59d665578a",
+                "quote": "Your technical interview has been rescheduled for February 17, 2027 at 2 PM EST. This replaces the earlier slot."
+              },
+              "kind": "interview",
+              "label": "Technical interview",
+              "meeting_id": "meeting_8fe23264a1944f77",
+              "normalized_time_id": "5ddd1391eb9059a5250a0e49",
+              "status": "confirmed"
+            },
+            "reason": "Thread read confirms the same backend thread (Cobalt Ridge, Backend Engineer, CR-104); the email confirms a replacement time for the existing technical interview.",
+            "requisition_id": "CR-104",
+            "role": "Backend Engineer",
+            "stage": "interview",
+            "status_evidence": {
+              "message_id": "21738348cbd492976c63aa9efe34265017e9932768860ce872d2ee59d665578a",
+              "quote": "Your technical interview has been rescheduled for February 17, 2027 at 2 PM EST."
+            }
+          },
+          "name": "propose_update"
+        }
+      ],
+      "status": "applied",
+      "ids": {
+        "applications": [
+          "app_9b440020c5fd4f7f",
+          "app_391d889472a74d49"
+        ],
+        "meetings": [
+          "meeting_8fe23264a1944f77"
+        ]
+      }
+    },
+    {
+      "email": {
+        "id": "demo-5",
+        "mailbox": "demo",
+        "provider": "fixture",
+        "thread_id": "unknown",
+        "sender": "team@cobalt.example",
+        "subject": "A quick conversation",
+        "body": "Cobalt Ridge would like to interview you about your application. Would next Tuesday afternoon work?",
+        "received_at": "2027-02-10T15:00:00+00:00",
+        "sent_at": "2027-02-10T15:00:00+00:00",
+        "web_link": "",
+        "internet_message_id": ""
+      },
+      "actions": [
+        {
+          "arguments": {
+            "company": "Cobalt Ridge"
+          },
+          "name": "find_applications"
+        },
+        {
+          "arguments": {},
+          "name": "read_thread"
+        },
+        {
+          "arguments": {
+            "candidate_ids": [
+              "app_9b440020c5fd4f7f",
+              "app_391d889472a74d49"
+            ],
+            "missing_fields": [
+              "role",
+              "requisition_id",
+              "explicit date/time and timezone"
+            ],
+            "reason": "The email is an interview invitation from Cobalt Ridge (\"A quick conversation\"), but it names no role or requisition. The mailbox has two candidate applications at Cobalt Ridge (Backend Engineer CR-104 and Data Engineer CR-205), and this message's thread is new (\"unknown\", single message), so it cannot be linked to either record without guessing from company alone. Also, the proposed timing (\"next Tuesday afternoon\") lacks a specific date and timezone, so no normalized confirmed time can be produced."
+          },
+          "name": "request_review"
+        }
+      ],
+      "status": "needs_review",
+      "ids": {
+        "applications": [
+          "app_9b440020c5fd4f7f",
+          "app_391d889472a74d49"
+        ],
+        "meetings": [
+          "meeting_8fe23264a1944f77"
+        ]
+      }
+    }
+  ]
+}

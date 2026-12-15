@@ -2,13 +2,14 @@ import argparse
 import json
 from pathlib import Path
 
-from .agent import ModelClient, check_model, run_agent
+from .agent import ModelClient, ModelError, check_model, run_agent
 from .config import Settings
 from .export import application_rows, workbook_bytes
 from .fixtures import import_mailbox, walkthrough
-from .gmail import GmailConnector
+from .gmail import GmailConnector, GmailError
 from .mailbox import sync_mailbox
 from .outlook import Auth, OutlookConnector
+from .scheduler import WatchBusy, watch, watch_status
 from .storage import Store
 
 
@@ -32,6 +33,14 @@ def main():
     )
     commands.add_parser("gmail-sync", help="Read new Gmail messages via IMAP")
     commands.add_parser("sync", help="Sync the configured MAIL_PROVIDER")
+    polling = commands.add_parser("watch", help="Poll Gmail in the foreground. Ctrl+C stops polling.")
+    polling.add_argument("--interval", type=int, default=300, help="Seconds between polls (5 to 86400)")
+    polling.add_argument("--limit", type=int, default=20, help="Maximum agent runs per poll (1 to 500)")
+    polling.add_argument("--once", action="store_true", help="Run one poll, then exit")
+    polling.add_argument(
+        "--sync-only", action="store_true", help="Import without sending any mail to the model"
+    )
+    commands.add_parser("watch-status", help="Show the saved status of the configured Gmail watcher")
     commands.add_parser("list")
     export = commands.add_parser("export")
     export.add_argument("file")
@@ -46,6 +55,22 @@ def main():
         print(json.dumps(GmailConnector(cfg).check(), ensure_ascii=False, indent=2))
         return
     store = Store(cfg.db)
+    if args.command == "watch":
+        try:
+            status = watch(
+                store,
+                cfg,
+                interval=args.interval,
+                limit=args.limit,
+                once=args.once,
+                sync_only=args.sync_only,
+                emit=lambda report: print(json.dumps(report), flush=True),
+            )
+        except (WatchBusy, ValueError, GmailError, ModelError) as exc:
+            parser.error(str(exc))
+        if args.once and status["error"]:
+            raise SystemExit(1)
+        return
     if args.command == "doctor":
         out = {
             "database": cfg.db,
@@ -82,6 +107,8 @@ def main():
         out = GmailConnector(cfg).sync(store)
     elif args.command == "sync":
         out = sync_mailbox(store, cfg)
+    elif args.command == "watch-status":
+        out = watch_status(store, cfg)
     elif args.command == "list":
         out = application_rows(store, cfg.timezone)
     elif args.command == "export":
