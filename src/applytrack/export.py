@@ -1,4 +1,3 @@
-from datetime import datetime
 from io import BytesIO
 from zoneinfo import ZoneInfo
 
@@ -6,37 +5,21 @@ from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
+from .calendar_export import OPEN_TASKS, agenda
 from .service import role_label
 
 
-def application_rows(store, display_timezone="America/New_York"):
+def application_rows(store, display_timezone="America/New_York", *, at=None):
     rows = []
-    meetings = store.objects("meetings")
-    for app in store.objects("applications"):
-        related = [m for m in meetings if m["application_id"] == app["id"]]
-        future = sorted(
-            [
-                m
-                for m in related
-                if m["status"] == "confirmed"
-                and m.get("time")
-                and datetime.fromisoformat(m["time"]["utc"]).timestamp() >= datetime.now().timestamp()
-            ],
-            key=lambda m: m["time"]["utc"],
-        )
-        upcoming = future[0] if future else None
-        local = (
-            (
-                datetime.fromisoformat(upcoming["time"]["utc"])
-                .astimezone(ZoneInfo(display_timezone))
-                .strftime("%Y-%m-%d %H:%M %Z")
-            )
-            if upcoming
-            else ""
-        )
-        pending = [
-            m for m in related if m["status"] in {"scheduling_needed", "proposed", "reschedule_requested"}
-        ]
+    apps = store.objects("applications")
+    upcoming, pending = agenda(apps, store.objects("meetings"), at=at)
+    zone = ZoneInfo(display_timezone)
+    next_times, actions = {}, {}
+    for start, app, _ in upcoming:
+        next_times.setdefault(app["id"], start.astimezone(zone).strftime("%Y-%m-%d %H:%M %Z"))
+    for app, meeting in pending:
+        actions.setdefault(app["id"], []).append(OPEN_TASKS[meeting["status"]])
+    for app in apps:
         rows.append(
             {
                 "Application ID": app["id"],
@@ -45,10 +28,10 @@ def application_rows(store, display_timezone="America/New_York"):
                 "Req ID": app["requisition_id"],
                 "Stage": app["stage"],
                 "Identity": "Complete" if app["role"] else "Role pending",
-                "Next confirmed meeting": local,
+                "Next confirmed meeting": next_times.get(app["id"], ""),
                 "Display timezone": display_timezone,
                 "Action needed": ", ".join(
-                    (["Add role"] if not app["role"] else []) + [m["status"] for m in pending]
+                    (["Add role"] if not app["role"] else []) + actions.get(app["id"], [])
                 ),
                 "Last update": app["updated_at"],
                 "Evidence link": app.get("evidence_link", ""),
@@ -57,10 +40,10 @@ def application_rows(store, display_timezone="America/New_York"):
     return rows
 
 
-def workbook_bytes(store, display_timezone="America/New_York"):
+def workbook_bytes(store, display_timezone="America/New_York", *, at=None):
     wb = Workbook()
     wb.remove(wb.active)
-    apps = application_rows(store, display_timezone)
+    apps = application_rows(store, display_timezone, at=at)
     meeting_rows = [
         {
             "Meeting ID": m["id"],

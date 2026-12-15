@@ -9,7 +9,7 @@ import imaplib
 import re
 import ssl
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from email import policy
 from email.parser import BytesParser
 from email.utils import parsedate_to_datetime
@@ -23,6 +23,30 @@ MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", 
 
 class GmailError(Exception):
     pass
+
+
+class GmailTransientError(GmailError):
+    """Connection failures may be retried from the last committed UID."""
+
+
+def gmail_scope(cfg):
+    """A queue is specific to one account, IMAP folder and lower time bound."""
+    try:
+        since = datetime.fromisoformat(cfg.gmail_since.replace("Z", "+00:00"))
+        if since.tzinfo is None:
+            raise ValueError("Timezone required")
+        since = since.astimezone(timezone.utc)
+    except (ValueError, OverflowError) as exc:
+        raise GmailError("GMAIL_SINCE must be an ISO date/time with a timezone.") from exc
+    mailbox = "gmail:" + cfg.gmail_address
+    return digest([mailbox, cfg.gmail_folder, since.isoformat()]), mailbox, since
+
+
+def init_gmail_queue(store):
+    with store.transaction() as c:
+        c.execute("""CREATE TABLE IF NOT EXISTS gmail_queue(
+            scope TEXT NOT NULL, email_key TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0,
+            newly_stored INTEGER NOT NULL, PRIMARY KEY(scope,email_key))""")
 
 
 def folder_wire(value):
@@ -51,7 +75,7 @@ def folder_wire(value):
 
 def internal_date(metadata):
     match = re.search(
-        rb'INTERNALDATE "(\d{1,2})-([A-Za-z]{3})-(\d{4}) (\d{2}:\d{2}:\d{2}) ([+-]\d{4})"', metadata
+        rb'INTERNALDATE " ?(\d{1,2})-([A-Za-z]{3})-(\d{4}) (\d{2}:\d{2}:\d{2}) ([+-]\d{4})"', metadata
     )
     if not match:
         raise GmailError("Gmail response omitted a valid received timestamp; sync position preserved.")
@@ -122,12 +146,16 @@ class GmailConnector:
             if status != "OK" or b"X-GM-EXT-1" not in b" ".join(capabilities or []).upper():
                 raise GmailError("Server did not advertise Gmail IMAP extensions.")
             yield client
+        except imaplib.IMAP4.abort:
+            raise GmailTransientError("Gmail disconnected. The last saved sync position is safe.") from None
         except imaplib.IMAP4.error:
             raise GmailError(
                 "Gmail IMAP request failed. Check your app password, account access and folder name; saved progress is retained."
             ) from None
-        except (OSError, TimeoutError):
-            raise GmailError(
+        except ssl.SSLCertVerificationError:
+            raise GmailError("Gmail TLS certificate verification failed.") from None
+        except OSError:
+            raise GmailTransientError(
                 "Cannot reach Gmail over TLS on port 993. Check network access and retry."
             ) from None
         finally:
@@ -158,17 +186,8 @@ class GmailConnector:
         return values[0].decode()
 
     def sync(self, store):
-        try:
-            since = datetime.fromisoformat(self.cfg.gmail_since.replace("Z", "+00:00"))
-            if since.tzinfo is None:
-                raise ValueError("Timezone required")
-            since = since.astimezone(timezone.utc)
-        except ValueError as exc:
-            raise GmailError(
-                "GMAIL_SINCE must be an ISO date/time with a timezone, e.g. 2026-12-09T00:00:00Z."
-            ) from exc
-        mailbox = "gmail:" + self.cfg.gmail_address
-        cursor_key = digest([mailbox, self.cfg.gmail_folder, since.isoformat()])
+        cursor_key, mailbox, since = gmail_scope(self.cfg)
+        init_gmail_queue(store)
         report = {
             "provider": "gmail",
             "mailbox": mailbox,
@@ -181,16 +200,18 @@ class GmailConnector:
         with self.session() as client:
             validity = self.select(client)
             cursor = store.cursor(cursor_key)
-            report["cursor_reset"] = bool(cursor and cursor["uidvalidity"] != validity)
-            last_uid = int(cursor["last_uid"]) if cursor and cursor["uidvalidity"] == validity else 0
+            # A one-time rescan enrolls messages from pre-scheduler databases. Stable
+            # message IDs keep previously processed mail terminal during the rescan.
+            report["cursor_reset"] = bool(
+                cursor and (cursor["uidvalidity"] != validity or not cursor.get("queue_version"))
+            )
+            last_uid = int(cursor["last_uid"]) if cursor and not report["cursor_reset"] else 0
             # IMAP SINCE ignores time and timezone; start one day early, then compare exact UTC.
-            from datetime import timedelta
-
-            search_day = since - timedelta(days=1)
+            search_day = since - timedelta(days=int(since.toordinal() > 1))
             date_token = f"{search_day.day:02}-{MONTHS[search_day.month - 1]}-{search_day.year}"
             status, values = client.uid("search", None, "UID", f"{last_uid + 1}:*", "SINCE", date_token)
             if status != "OK":
-                raise GmailError("Gmail search failed; sync position preserved.")
+                raise GmailTransientError("Gmail search failed. The sync position was preserved.")
             try:
                 # UID n:* can return an old highest UID when n exceeds mailbox maximum.
                 uids = sorted({int(v) for v in (values[0] or b"").split() if int(v) > last_uid})
@@ -203,7 +224,9 @@ class GmailConnector:
                 )
                 pieces = [v for v in (fetched or []) if isinstance(v, tuple) and len(v) == 2]
                 if status != "OK" or len(pieces) != 1:
-                    raise GmailError("Could not read a Gmail message; sync position retained for retry.")
+                    raise GmailTransientError(
+                        "Could not read a Gmail message. The sync position was preserved."
+                    )
                 metadata, raw = pieces[0]
                 returned_uid = re.search(rb"\bUID (\d+)", metadata)
                 if not returned_uid or int(returned_uid[1]) != message_uid:
@@ -216,7 +239,11 @@ class GmailConnector:
                     ) from exc
                 with store.transaction() as c:
                     if datetime.fromisoformat(email.received_at) >= since:
-                        _, added = store.insert_email(c, email)
+                        key, added = store.insert_email(c, email)
+                        c.execute(
+                            "INSERT OR IGNORE INTO gmail_queue(scope,email_key,newly_stored) VALUES(?,?,?)",
+                            (cursor_key, key, int(added)),
+                        )
                         report["added"] += int(added)
                     record = {
                         "key": cursor_key,
@@ -226,11 +253,15 @@ class GmailConnector:
                         "since": since.isoformat(),
                         "uidvalidity": validity,
                         "last_uid": message_uid,
+                        "queue_version": 1,
                         "updated_at": now(),
                     }
                     c.execute(
-                        "INSERT INTO cursors VALUES(?,?) ON CONFLICT(key) DO UPDATE SET data=excluded.data",
-                        (cursor_key, dumps(record)),
+                        "INSERT INTO cursors VALUES(?,?) ON CONFLICT(key) DO UPDATE SET data=excluded.data "
+                        "WHERE json_extract(cursors.data,'$.uidvalidity') != ? "
+                        "OR json_extract(cursors.data,'$.queue_version') IS NULL "
+                        "OR json_extract(cursors.data,'$.last_uid') < ?",
+                        (cursor_key, dumps(record), validity, message_uid),
                     )
                 report["seen"] += 1
         return report

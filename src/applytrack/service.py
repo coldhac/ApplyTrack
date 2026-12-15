@@ -8,11 +8,11 @@ from .schemas import DomainError, Proposal
 from .storage import digest, dumps, now, uid
 
 STAGE_SIGNALS = {
-    "submitted": r"application|applied|submission",
+    "submitted": r"application|applied|submission|applying",
     "hr_call": r"\bHR\b|recruiter|phone screen|screening|introductory call",
     "interview": r"interview|technical round|onsite|on-site",
     "offered": r"pleased to offer|offer you|offer of employment|offer letter|job offer|employment offer",
-    "declined": r"not (?:be )?(?:moving|move|proceed|progress)|other candidates|unsuccessful|regret|not selected|reject",
+    "declined": r"not (?:be )?(?:moving|move|proceed|progress)|other candidates|unsuccessful|regret|not selected|reject|another candidate|no longer under consideration|decided against",
 }
 ADVANCE = {
     "submitted": {"submitted", "hr_call", "interview", "offered", "declined"},
@@ -172,9 +172,24 @@ class Service:
         if (
             not self.human
             and p.stage == "offered"
-            and re.search(r"hope|might|may |would |if |not |no offer|unable", p.status_evidence.quote, re.I)
+            and re.search(
+                r"\b(?:hope to|might|may make|would consider|if approved|not (?:an |a |able to )?offer|no offer|unable|cannot offer|won't offer|not yet|no decision)\b",
+                current_text,
+                re.I,
+            )
         ):
             raise DomainError("uncertain_offer", "Conditional or negated offer wording requires review.")
+        if (
+            not self.human
+            and p.stage in {"interview", "hr_call"}
+            and not p.meeting
+            and re.search(
+                r"\b(?:confirmed|rescheduled|cancelled|canceled|proposed|booked|moved|scheduled for)\b",
+                current_text,
+                re.I,
+            )
+        ):
+            raise DomainError("meeting_required", "Include the scheduling change or request review.")
         meeting = None
         if p.meeting:
             m = p.meeting
@@ -190,6 +205,10 @@ class Service:
                 if not proof:
                     raise DomainError(
                         "missing_time_proof", "Confirmed appointments require a verified start time."
+                    )
+                if not self.human and proof["original_text"] not in m.evidence.quote:
+                    raise DomainError(
+                        "unlinked_time", "Quote the full confirmation including the normalized time."
                     )
                 if not self.human and (
                     re.search(r"would|could|available|\?|tentative|not confirmed", m.evidence.quote, re.I)
@@ -308,7 +327,10 @@ class Service:
                     and a["mailbox"] == self.current["mailbox"]
                     and a["company"].casefold() == p.company.casefold()
                     and (
-                        a["role"].casefold() == p.role.casefold()
+                        (
+                            a["role"].casefold() == p.role.casefold()
+                            and not (p.requisition_id and a["requisition_id"])
+                        )
                         or (
                             p.requisition_id and a["requisition_id"].casefold() == p.requisition_id.casefold()
                         )
@@ -328,6 +350,26 @@ class Service:
                     )
             app_id = old["id"] if old else uid("app")
             if meeting:
+                peers = [
+                    json.loads(row[0])
+                    for row in c.execute("SELECT data FROM meetings WHERE application_id=?", (app_id,))
+                ]
+                active = [
+                    row
+                    for row in peers
+                    if row["kind"] == meeting["kind"] and row["status"] not in {"cancelled", "completed"}
+                ]
+                if not self.human and re.search(
+                    r"\breschedul|\bmov(?:ed|ing)\b|\bcancel", m.evidence.quote, re.I
+                ):
+                    if not m.meeting_id:
+                        raise DomainError("meeting_required", "Changes must target an existing appointment.")
+                    if len(active) > 1:
+                        named = [row for row in active if contains(m.evidence.quote, row["label"])]
+                        if len(named) != 1 or named[0]["id"] != m.meeting_id:
+                            raise DomainError(
+                                "ambiguous_meeting", "Multiple meetings and no unique round in the email."
+                            )
                 if p.meeting.meeting_id:
                     r = c.execute(
                         "SELECT data FROM meetings WHERE id=? AND application_id=?",
@@ -340,13 +382,16 @@ class Service:
                         raise DomainError("wrong_meeting", "Cannot change the meeting type.")
                     meeting["previous_time"] = old_meeting.get("time")
                 else:
-                    existing = [
-                        json.loads(r[0])
-                        for r in c.execute("SELECT data FROM meetings WHERE application_id=?", (app_id,))
-                    ]
                     if any(
-                        m["kind"] == meeting["kind"] and m["label"].casefold() == meeting["label"].casefold()
-                        for m in existing
+                        item["kind"] == meeting["kind"]
+                        and (
+                            item["label"].casefold() == meeting["label"].casefold()
+                            or (
+                                meeting["time"]
+                                and (item.get("time") or {}).get("utc") == meeting["time"]["utc"]
+                            )
+                        )
+                        for item in peers
                     ):
                         raise DomainError(
                             "possible_duplicate_meeting",
