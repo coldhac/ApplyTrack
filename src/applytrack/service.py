@@ -78,7 +78,7 @@ class Service:
             if role and app["role"] and not set(role.lower().split()) & set(app["role"].lower().split()):
                 continue
             candidates.append(app)
-        self.seen_apps.update(a["id"] for a in candidates)
+        self.seen_apps.update(a["id"] for a in candidates[:20])
         return candidates[:20]
 
     def read_application(self, app_id):

@@ -160,7 +160,11 @@ def summarize(rows):
         )
         for group in ("direct", "thread", "exception"):
             subset = [r for r in batch if r["group"] == group]
-            print(group, sum(r["exact"] for r in subset), "/", len(subset))
+            if subset:
+                print(group, sum(r["exact"] for r in subset), "/", len(subset))
+        ids = {r["case"] for r in batch}
+        stable = sum(all(r["exact"] for r in batch if r["case"] == case) for case in ids)
+        print("Correct on every repeat", stable, "/", len(ids))
 
 
 def main():
@@ -171,6 +175,7 @@ def main():
     parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--case", help="Restrict this split to one case for a diagnostic rerun.")
     parser.add_argument("--summarize", type=Path)
     args = parser.parse_args()
     cases = json.loads(CASES.read_text(encoding="utf-8"))
@@ -189,9 +194,11 @@ def main():
         (case, m, i, cfg, checksum)
         for i in range(1, args.repeats + 1)
         for case in cases
-        if case["split"] == args.split
+        if case["split"] == args.split and (not args.case or case["id"] == args.case)
         for m in modes
     ]
+    if not tasks:
+        parser.error("No matching cases in this split.")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     rows = []
     with args.out.open("x", encoding="utf-8") as f, ThreadPoolExecutor(args.workers) as pool:

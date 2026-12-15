@@ -1,3 +1,4 @@
+import re
 import time
 
 from pydantic import ValidationError
@@ -48,6 +49,13 @@ SPECS = {
 }
 
 
+OFFER_CORRECTION = re.compile(
+    r"\b(?:(?:not|never) (?:an? )?(?:job |employment )?offer(?: of employment)?"
+    r"|(?:rescind|withdraw)(?:ing|n)? (?:the |our |your )?(?:job )?offer"
+    r"|offer (?:has been |is |was )?(?:rescinded|withdrawn))\b", re.I
+)
+
+
 def definitions():
     return [
         {
@@ -69,7 +77,13 @@ class ToolRunner:
                 raise DomainError("unknown_tool", "Choose one of the listed tools.")
             args = SPECS[name][0].model_validate(arguments)
             s = self.service
-            if name == "find_applications":
+            mail = s.current["data"]
+            if name in {"propose_update", "ignore_message"} and not s.human and OFFER_CORRECTION.search(
+                mail["subject"] + "\n" + mail["body"]
+            ):
+                reason = "Possible offer correction or withdrawal. Verify the sender's intent."
+                out = result("needs_review", s.store.review(s.key, reason))
+            elif name == "find_applications":
                 out = result("candidates", s.find(**args.model_dump()))
             elif name == "read_application":
                 out = result("application", s.read_application(args.application_id))
